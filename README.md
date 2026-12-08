@@ -1,13 +1,12 @@
-# Nasdaq ITCH 客户端 L3 订单簿
+# Nasdaq ITCH 5.0 多股票 L3 订单簿
 
-用 C++20 回放真实 ITCH 行情，逐笔重建可见订单、同价 FIFO 和最优买卖价。当前有两条分别验证过的路径。
+[当前实现与 Linux 实测](benchmarks/native-replay/README.md) · [逐轮吞吐](benchmarks/native-replay/results/wall.csv) · [延迟采样](benchmarks/native-replay/results/latency.csv) · [同池调度对照](benchmarks/native-replay/results/scheduling.csv)
 
-| 路径 | 输入、核心结构与验证 |
-|---|---|
-| [多线程分片回放](order_book/sharded_replay/README.md) | 预先按 `stock_locate % N` 保留每只股票的消息顺序，每个工作线程独占其股票簿。v2 通过 Abseil Swiss Table 查订单，通过价格树和侵入式链表维护价档。比较线程私有池与按 64 槽批量借还的共享订单池。真实 BX 全日 4 线程、7,380 本簿、26,748,132 次更新，按分片核对逐笔 BBO 摘要及盘中 FIFO 快照。 |
-| [v3 价格窗口回放](order_book/README.md) | 单线程对照。近价用窗口与两级位图，远价用有序树，默认同价档用侵入式双链。使用共同的 itch5 parser 比较不同簿，也可独立测本地解码。 |
+解析线程按股票编号分片，按批提交行情。工作线程可接手不同分片，同一分片始终按输入顺序改簿。每个分片独占定长订单节点池，分配和回收无需加锁。
 
-要让这两条路径成为一个可量化的版本，下一步是在相同的分片输入上接入 v3：让每个工作线程使用自己的节点分配接口，分别接单写者定长池和共享池的线程本地缓存，再用同一套 BBO 与 FIFO 校验对齐 v2 的结果。线上分发和离线预分片需要分别计时。
+在 Debian 13 上，1 个解析线程、8 个工作线程回放完整交易日的 Nasdaq BX 行情。共享多队列模式吞吐为每秒 8,083 万次订单更新。单独采样的改簿耗时为 P50 60 ns、P99 403 ns。从路由开始计算、包含凑批与排队的延迟为 P50 338 µs、P99 1.199 ms。构建命令、输入校验和、线程绑定及各组对照见上方实验报告。
+
+## 早期实现与对照
 
 ### 源码从哪里读
 
