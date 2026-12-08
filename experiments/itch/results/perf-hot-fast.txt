@@ -1,0 +1,24 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 592  of event 'cpu-clock:u'
+# Event count (approx.): 593781328
+#
+# Overhead  Symbol                                                                                                                                                                                                                                                              IPC   [IPC Coverage]
+# ........  ..................................................................................................................................................................................................................................................................  ....................
+#
+    39.36%  [.] itch::fast::FeedResult itch::fast::on_frame<false, false, itch::fast::Book, 1024ul>(std::span<std::byte const, 18446744073709551615ul>, unsigned short, itch::fast::Book&, itch::fast::Publisher<1024ul>&)                                                      -      -            
+    15.20%  [.] itch::fast::Book::add(unsigned long, char, unsigned int, unsigned int)                                                                                                                                                                                          -      -            
+    10.64%  [.] itch::fast::Book::erase(unsigned long)                                                                                                                                                                                                                          -      -            
+     9.29%  [.] itch::fast::Book::replace(unsigned long, unsigned long, unsigned int, unsigned int)                                                                                                                                                                             -      -            
+     8.11%  [.] void (anonymous namespace)::measure<false, false, itch::fast::Book>(std::span<std::byte const, 18446744073709551615ul>, (anonymous namespace)::Profile const&, (anonymous namespace)::Options const&, int, itch::fast::Book&, (anonymous namespace)::Results&)  -      -            
+     7.77%  [.] itch::fast::Book::reduce(unsigned long, unsigned int)                                                                                                                                                                                                           -      -            
+     5.24%  [.] void itch::fast::decode_into<false, false>(std::span<std::byte const, 18446744073709551615ul>, itch::fast::Event&)                                                                                                                                              -      -            
+     1.69%  [.] bool itch::fast::is_book_frame<false>(std::span<std::byte const, 18446744073709551615ul>, unsigned short)                                                                                                                                                       -      -            
+
+
+#
+# (Cannot load tips.txt file, please install perf!)
+#

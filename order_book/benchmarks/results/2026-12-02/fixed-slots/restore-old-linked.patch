@@ -1,0 +1,385 @@
+diff --git a/order_book/single_book/v3/order_book.hpp b/order_book/single_book/v3/order_book.hpp
+index 7913206..6204baa 100644
+--- a/order_book/single_book/v3/order_book.hpp
++++ b/order_book/single_book/v3/order_book.hpp
+@@ -1,6 +1,5 @@
+ #pragma once
+ #include "fifo.hpp"
+-#include "node_pool.hpp"
+ #include "price_window.hpp"
+ #include <absl/container/flat_hash_map.h>
+ 
+@@ -12,24 +11,18 @@ class OrderBook {
+     struct Node;
+     using Queue = Fifo<Node>;
+     struct PriceLevel {
++        Price price;
+         std::uint64_t shares{};
+         Queue fifo;
+-        explicit PriceLevel(std::pmr::memory_resource* r) : fifo(r) {}
+-        void swap(PriceLevel& other) noexcept {
+-            fifo.swap(other.fifo);
+-            std::swap(shares, other.shares);
+-        }
++        PriceLevel(Price p, std::pmr::memory_resource* r) : price(p), fifo(r) {}
+     };
+     struct Node {
+         Order order;
++        PriceLevel* level{};
+         [[no_unique_address]] typename Queue::Hook hook{};
+     };
+     using Index = absl::flat_hash_map<OrderId, Node*>;
+-public:
+-    using NodeStorage = NodePool<Node>;
+-private:
+-    std::unique_ptr<NodeStorage> owned_; // 单独建簿时自持；市场回放借用同一个池。
+-    NodeStorage& nodes_;
++    std::pmr::polymorphic_allocator<Node> nodes_;
+     typename Queue::State links_;
+     PriceWindow<PriceLevel> bids_, asks_;
+     Index ids_;
+@@ -43,39 +36,35 @@ private:
+     }
+     PriceLevel* prepare(char s, Price p, Node* n) {
+         auto& prices = side(s);
+-        auto* dest = &prices.obtain(p);
++        auto* dest = prices.obtain(p);
+         try { dest->fifo.prepare(n, links_); }
+-        catch (...) { if (!dest->shares) prices.release(p); throw; }
++        catch (...) { if (!dest->shares) prices.release(dest); throw; }
+         return dest;
+     }
+-    void append(Node* n, PriceLevel* dest, OrderId id, char s, Price p, std::uint32_t qty) {
+-        n->order = {id, s, p, qty, arrival_++};
++    void append(Node* n, PriceLevel* dest, OrderId id, char s, std::uint32_t qty) {
++        n->order = {id, s, dest->price, qty, arrival_++};
++        n->level = dest;
+         dest->fifo.append(n, links_);
+         dest->shares += qty;
+     }
+     void detach(Node* n, PriceLevel* keep = nullptr) {
+-        auto& prices = side(n->order.side);
+-        auto* l = &prices.live(n->order.price);
++        auto* l = n->level;
+         l->fifo.unlink(n, links_);
+         l->shares -= n->order.shares;
+-        if (!l->shares && l != keep) prices.release(n->order.price);
++        if (!l->shares && l != keep) side(n->order.side).release(l);
+     }
+     void remove(typename Index::iterator it) {
+         Node* n = it->second;
+         detach(n);
+         ids_.erase(it);
+-        nodes_.destroy(n);
++        nodes_.delete_object(n);
+     }
+ 
+ public:
+     explicit OrderBook(std::pmr::memory_resource& r, unsigned width = 1024)
+-        : owned_(std::make_unique<NodeStorage>(&r)), nodes_(*owned_), links_(&r),
+-          bids_(true, width, r), asks_(false, width, r) {}
+-    explicit OrderBook(NodeStorage& pool, unsigned width = 1024)
+-        : nodes_(pool), links_(pool.resource()), bids_(true, width, *pool.resource()),
+-          asks_(false, width, *pool.resource()) {}
++        : nodes_(&r), links_(&r), bids_(true, width, r), asks_(false, width, r) {}
+     OrderBook(const OrderBook&) = delete;
+-    ~OrderBook() { for (auto e : ids_) nodes_.destroy(e.second); }
++    ~OrderBook() { for (auto e : ids_) nodes_.delete_object(e.second); }
+ 
+     void add(OrderId id, char s, Price p, std::uint32_t qty) {
+         if ((s != 'B' && s != 'S') || !qty) throw std::invalid_argument("invalid add");
+@@ -83,12 +72,12 @@ public:
+         if (!inserted) throw std::runtime_error("duplicate order");
+         Node* n = nullptr;
+         try {
+-            n = nodes_.create();
++            n = nodes_.template new_object<Node>();
+             auto* dest = prepare(s, p, n);
+-            append(n, dest, id, s, p, qty);
++            append(n, dest, id, s, qty);
+             it->second = n;
+         } catch (...) {
+-            if (n) nodes_.destroy(n);
++            if (n) nodes_.delete_object(n);
+             ids_.erase(it);
+             throw;
+         }
+@@ -99,7 +88,7 @@ public:
+         if (!qty || qty > n->order.shares) throw std::runtime_error("bad reduction");
+         Reduction result{n->order.side, n->order.price, n->order.shares - qty};
+         if (!result.remaining) remove(it);
+-        else { n->order.shares = result.remaining; side(n->order.side).live(n->order.price).shares -= qty; }
++        else { n->order.shares = result.remaining; n->level->shares -= qty; }
+         return result;
+     }
+     void erase(OrderId id) { remove(lookup(id)); }
+@@ -113,7 +102,7 @@ public:
+         try { dest = prepare(s, p, n); }
+         catch (...) { ids_.erase(it); throw; }
+         detach(n, dest);
+-        append(n, dest, next, s, p, qty);
++        append(n, dest, next, s, qty);
+         ids_.erase(id);
+     }
+     std::size_t size() const { return ids_.size(); }
+@@ -123,7 +112,10 @@ public:
+         return it->second->order;
+     }
+     BestQuotes best() const {
+-        return {bids_.best(), asks_.best()};
++        BestQuotes out;
++        if (auto* l = bids_.best()) out.bid = Level{l->price, l->shares};
++        if (auto* l = asks_.best()) out.ask = Level{l->price, l->shares};
++        return out;
+     }
+     std::uint64_t quantity(char s, Price p) const {
+         auto* l = side(s).find(p);
+diff --git a/order_book/single_book/v3/price_window.hpp b/order_book/single_book/v3/price_window.hpp
+index 82094a0..73659aa 100644
+--- a/order_book/single_book/v3/price_window.hpp
++++ b/order_book/single_book/v3/price_window.hpp
+@@ -2,6 +2,8 @@
+ #include "../../types.hpp"
+ #include <algorithm>
+ #include <bit>
++#include <cstdint>
++#include <limits>
+ #include <map>
+ #include <memory_resource>
+ #include <stdexcept>
+@@ -9,17 +11,17 @@
+ 
+ namespace itch::book::v3 {
+ 
+-// 每个格子直接存档总量与 FIFO。订单只记原价，移动窗口不会留下悬空的档头指针。
++// 窗口只存稳定的档头指针。买卖两侧各自按 2019 BX 网格建窗，离网格价格保留整数原价。
+ template<class LevelData>
+ class PriceWindow {
+     using Index = std::uint32_t;
+     bool bid_;
+     Index width_, base_{};
+-    std::vector<LevelData> slots_;
++    std::vector<LevelData*> slots_;
+     std::uint64_t groups_{};
+-    std::vector<std::uint64_t> words_;
+-    std::map<Price, LevelData> overflow_;
+-    std::pmr::memory_resource* resource_;
++    std::uint64_t words_[64]{};
++    std::map<Price, LevelData*> overflow_;
++    std::pmr::polymorphic_allocator<LevelData> alloc_;
+ 
+     static bool on_grid(Price p) { return p < 10000 || p % 100 == 0; }
+     static Index tick(Price p) { return p < 10000 ? p : 10000 + (p - 10000) / 100; }
+@@ -30,7 +32,6 @@ class PriceWindow {
+     bool inside(Price p) const {
+         return !slots_.empty() && on_grid(p) && tick(p) - base_ < width_;
+     }
+-    bool better(Price p, Price other) const { return bid_ ? p > other : p < other; }
+     void mark(Index i) {
+         words_[i / 64] |= UINT64_C(1) << (i % 64);
+         groups_ |= UINT64_C(1) << (i / 64);
+@@ -38,104 +39,100 @@ class PriceWindow {
+     Index extreme(std::uint64_t bits) const {
+         return bid_ ? 63u - std::countl_zero(bits) : std::countr_zero(bits);
+     }
+-    void each_active(auto visit) const {
+-        for (auto groups = groups_; groups; groups &= groups - 1) {
+-            const Index g = std::countr_zero(groups);
+-            for (auto bits = words_[g]; bits; bits &= bits - 1)
+-                visit(g * 64 + std::countr_zero(bits));
+-        }
+-    }
++    // 先准备新窗口及需落树的旧价档，分配失败时旧窗口仍有效。
+     void recenter(Price p) {
+-        if (slots_.empty()) {
+-            std::vector<LevelData> cells;
+-            cells.reserve(width_);
+-            for (Index i = 0; i < width_; ++i) cells.emplace_back(resource_);
+-            words_.resize(width_ / 64);
+-            slots_.swap(cells);
+-        }
+-        // 先预留旧活跃价档的树节点；申请失败时队列和旧位图仍完整。
++        const Index behind = bid_ ? width_ - width_ / 4 - 1 : width_ / 4;
++        const Index next = tick(p) > behind ? tick(p) - behind : 0;
++        std::vector<LevelData*> moved(width_, nullptr);
+         try {
+-            each_active([&](Index i) { overflow_.try_emplace(price(base_ + i), resource_); });
++            for (auto* level : slots_) {
++                if (!level) continue;
++                const Index i = tick(level->price) - next;
++                if (i < width_) moved[i] = level;
++                else overflow_.emplace(level->price, level);
++            }
+         } catch (...) {
+-            each_active([&](Index i) { overflow_.erase(price(base_ + i)); });
++            for (auto* level : slots_)
++                if (level && tick(level->price) - next >= width_) overflow_.erase(level->price);
+             throw;
+         }
+-        each_active([&](Index i) {
+-            slots_[i].swap(overflow_.find(price(base_ + i))->second);
+-        });
+-        std::fill(words_.begin(), words_.end(), UINT64_C(0));
+-        groups_ = 0;
+-        const Index behind = bid_ ? width_ - width_ / 4 - 1 : width_ / 4;
+-        base_ = tick(p) > behind ? tick(p) - behind : 0;
++        slots_.swap(moved);
++        base_ = next;
+         auto it = overflow_.lower_bound(price(base_));
+         const auto last = price(base_ + width_ - 1);
+         while (it != overflow_.end() && it->first <= last) {
+-            if (!inside(it->first)) { ++it; continue; }
+-            const Index i = tick(it->first) - base_;
+-            slots_[i].swap(it->second);
+-            mark(i);
+-            it = overflow_.erase(it);
++            if (inside(it->first)) {
++                slots_[tick(it->first) - base_] = it->second;
++                it = overflow_.erase(it);
++            } else ++it;
+         }
++        std::fill_n(words_, width_ / 64, UINT64_C(0));
++        groups_ = 0;
++        for (Index i = 0; i < width_; ++i) if (slots_[i]) mark(i);
+         ++recenters;
+     }
+ 
+ public:
+     std::size_t recenters{};
+     PriceWindow(bool bid, Index width, std::pmr::memory_resource& r)
+-        : bid_(bid), width_(width), resource_(&r) {
++        : bid_(bid), width_(width), alloc_(&r) {
+         if (!std::has_single_bit(width) || width < 64 || width > 4096)
+             throw std::invalid_argument("window must be a power of two in [64,4096]");
+     }
+     PriceWindow(const PriceWindow&) = delete;
+-    std::optional<Level> best() const {
+-        std::optional<Level> top;
++    ~PriceWindow() {
++        for (auto* l : slots_) if (l) alloc_.delete_object(l);
++        for (auto [p, l] : overflow_) alloc_.delete_object(l);
++    }
++    LevelData* best() const {
++        LevelData* near = nullptr;
+         if (groups_) {
+             const auto g = extreme(groups_);
+-            const auto i = g * 64 + extreme(words_[g]);
+-            top = Level{price(base_ + i), slots_[i].shares};
+-        }
+-        if (!overflow_.empty()) {
+-            const auto& far = bid_ ? *overflow_.rbegin() : *overflow_.begin();
+-            if (!top || better(far.first, top->price)) top = Level{far.first, far.second.shares};
++            near = slots_[g * 64 + extreme(words_[g])];
+         }
+-        return top;
++        if (overflow_.empty()) return near;
++        auto* far = bid_ ? overflow_.rbegin()->second : overflow_.begin()->second;
++        return !near || (bid_ ? far->price > near->price : far->price < near->price) ? far : near;
+     }
+-    const LevelData* find(Price p) const {
+-        if (inside(p)) {
+-            const auto& level = slots_[tick(p) - base_];
+-            return level.shares ? &level : nullptr;
+-        }
+-        const auto it = overflow_.find(p);
+-        return it == overflow_.end() ? nullptr : &it->second;
+-    }
+-    // 已由订单号命中活单，该单原挂价必有价档。
+-    LevelData& live(Price p) {
++    LevelData* find(Price p) const {
+         if (inside(p)) return slots_[tick(p) - base_];
+-        return overflow_.find(p)->second;
++        const auto it = overflow_.find(p);
++        return it == overflow_.end() ? nullptr : it->second;
+     }
+-    LevelData& obtain(Price p) {
++    LevelData* obtain(Price p) {
+         if (!inside(p) && on_grid(p)) {
+-            const auto top = best();
+-            if (!groups_ || !inside(top->price) || better(p, top->price)) recenter(p);
++            auto* top = best();
++            if (!groups_ || !inside(top->price) || (bid_ ? p > top->price : p < top->price))
++                recenter(p);
+         }
+         if (inside(p)) {
+-            const Index i = tick(p) - base_;
+-            if (!slots_[i].shares) mark(i);
++            const auto i = tick(p) - base_;
++            if (!slots_[i]) {
++                slots_[i] = alloc_.template new_object<LevelData>(p, alloc_.resource());
++                mark(i);
++            }
+             return slots_[i];
+         }
+-        return overflow_.try_emplace(p, resource_).first->second;
++        auto [it, added] = overflow_.try_emplace(p, nullptr);
++        if (added) {
++            try { it->second = alloc_.template new_object<LevelData>(p, alloc_.resource()); }
++            catch (...) { overflow_.erase(it); throw; }
++        }
++        return it->second;
+     }
+-    void release(Price p) {
+-        if (inside(p)) {
+-            const auto i = tick(p) - base_;
++    void release(LevelData* l) {
++        if (inside(l->price)) {
++            const auto i = tick(l->price) - base_;
++            slots_[i] = nullptr;
+             words_[i / 64] &= ~(UINT64_C(1) << (i % 64));
+             if (!words_[i / 64]) groups_ &= ~(UINT64_C(1) << (i / 64));
+-        } else overflow_.erase(p);
++        } else overflow_.erase(l->price);
++        alloc_.delete_object(l);
+     }
+     std::vector<Level> levels() const {
+         std::vector<Level> out;
+-        each_active([&](Index i) { out.push_back({price(base_ + i), slots_[i].shares}); });
+-        for (const auto& [p,l] : overflow_) out.push_back({p, l.shares});
++        for (auto* l : slots_) if (l) out.push_back({l->price, l->shares});
++        for (auto [p, l] : overflow_) out.push_back({p, l->shares});
+         std::sort(out.begin(), out.end(), [](auto a, auto b) { return a.price < b.price; });
+         return out;
+     }
+diff --git a/order_book/benchmarks/common_replay.cpp b/order_book/benchmarks/common_replay.cpp
+index ffc75d7..10eedc2 100644
+--- a/order_book/benchmarks/common_replay.cpp
++++ b/order_book/benchmarks/common_replay.cpp
+@@ -5,7 +5,6 @@
+ #ifdef COMPARE_UPSTREAM
+ #include <itch/order_book.hpp>
+ #else
+-#include "../market_books/book_resources.hpp"
+ #include "../single_book/v1/order_book.hpp"
+ #include "../single_book/v2/order_book.hpp"
+ #include "../single_book/v3/order_book.hpp"
+@@ -66,14 +65,13 @@ struct Original : itch::OrderBook {
+     std::size_t moves() const { return stats(itch::Side::bid).recenters + stats(itch::Side::ask).recenters; }
+ };
+ #else
++using Pool = std::pmr::unsynchronized_pool_resource;
+ template<class Book>
+ struct Local : Book {
+-    template<class Pool>
+     Local(Pool& r, unsigned w) requires std::constructible_from<Book, Pool&, unsigned> : Book(r,w) {}
+-    template<class Pool>
+     Local(Pool& r, unsigned) requires (!std::constructible_from<Book, Pool&, unsigned> &&
+                                         std::constructible_from<Book, Pool&>) : Book(r) {}
+-    template<class Pool> Local(Pool&, unsigned) requires std::default_initializable<Book> : Book() {}
++    Local(Pool&, unsigned) requires std::default_initializable<Book> : Book() {}
+     void apply(const Event& e) {
+         switch (e.kind) {
+         case 'A': case 'F': this->add(e.id, e.side, e.price, e.shares); break;
+@@ -152,12 +150,7 @@ void local_parse(Bytes bytes, std::optional<unsigned> selected) {
+ 
+ template<class Book, Mode mode>
+ struct Run {
+-#ifdef COMPARE_UPSTREAM
+     Pool pool;
+-#else
+-    itch::market::BookResources<Book> resources;
+-    decltype(resources.get()) pool = resources.get();
+-#endif
+     std::vector<std::unique_ptr<Book>> books{65536};
+     unsigned width;
+     std::optional<unsigned> selected;

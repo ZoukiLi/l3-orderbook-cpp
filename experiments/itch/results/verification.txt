@@ -1,0 +1,18 @@
+Internal ctest changing into directory: /tmp/itch-tuning/build
+Test project /tmp/itch-tuning/build
+    Start 7: itch_fast_l1_l2_l3
+1/1 Test #7: itch_fast_l1_l2_l3 ...............   Passed    0.04 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.04 sec
+AAPL verified_updates=774 live=159
+passed: L1/L2/L3 differential, FIFO, full-ring retry and concurrent output
+AAPL verified_updates=774 live=159
+passed: L1/L2/L3 differential, FIFO, full-ring retry and concurrent output
+frame=55 seq=2 A  L1 bid=1620000x200 ask=0x0  L2 B@1620000=200  L3 id=42165 remaining=200
+frame=59 seq=6 E  L1 bid=1620000x198 ask=0x0  L2 B@1620000=198  L3 id=42165 remaining=198
+frame=147 seq=92 D  L1 bid=1627000x785 ask=1628000x40  L2 B@1620000=10  L3 id=42165 remaining=0
+consumed=170 sequence_gaps=0 full_retries=169
+PASS: 170 real post-update states, replace/FIFO/execution and point-in-time queries
+7b9ff137564c98c6c97c5443731ea4fae2e92b38df1802861544bf8be415cd94  /tmp/itch-tuning/build/itch_fast_replay

@@ -1,0 +1,32 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 3K of event 'cpu-clock:u'
+# Event count (approx.): 6168336624
+#
+# Overhead  Command          Shared Object         Symbol                                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+# ........  ...............  ....................  .......................................................................................................................................................................................................................................................................................................................................................................................................................................................................
+#
+    16.47%  book_pool_repla  book_pool_replay      [.] std::pair<std::_Rb_tree_iterator<std::pair<unsigned int const, itch::book::v2::OrderBook::PriceLevel> >, bool> std::map<unsigned int, itch::book::v2::OrderBook::PriceLevel, std::less<unsigned int>, std::allocator<std::pair<unsigned int const, itch::book::v2::OrderBook::PriceLevel> > >::try_emplace<>(unsigned int const&)
+    12.74%  book_pool_repla  book_pool_replay      [.] itch::book::v2::OrderBook::remove(itch::book::v2::OrderBook::Node*, absl::debian3::container_internal::raw_hash_set<absl::debian3::container_internal::FlatHashMapPolicy<unsigned long, itch::book::v2::OrderBook::Node*>, absl::debian3::hash_internal::Hash<unsigned long>, std::equal_to<unsigned long>, std::allocator<std::pair<unsigned long const, itch::book::v2::OrderBook::Node*> > >::iterator)
+    12.35%  book_pool_repla  book_pool_replay      [.] itch::book::v2::OrderBook::lookup(unsigned long)
+     8.25%  book_pool_repla  book_pool_replay      [.] itch::book::v2::OrderBook::add(unsigned long, char, unsigned int, unsigned int)
+     5.82%  book_pool_repla  book_pool_replay      [.] std::thread::_State_impl<std::thread::_Invoker<std::tuple<run(std::filesystem::__cxx11::path const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, bool)::$_1> > >::_M_run()
+     5.43%  book_pool_repla  book_pool_replay      [.] itch::market::v1::MarketBooks<itch::book::v2::OrderBook>::apply(unsigned short, itch::fast::Event const&)
+     4.94%  book_pool_repla  libstdc++.so.6.0.33   [.] std::_Rb_tree_rebalance_for_erase(std::_Rb_tree_node_base*, std::_Rb_tree_node_base&)
+     3.25%  book_pool_repla  book_pool_replay      [.] void itch::fast::decode_into<false, false>(std::span<std::byte const, 18446744073709551615ul>, itch::fast::Event&)
+     2.08%  book_pool_repla  libstdc++.so.6.0.33   [.] std::_Rb_tree_decrement(std::_Rb_tree_node_base const*)
+     1.79%  book_pool_repla  libc.so.6             [.] malloc
+     1.72%  book_pool_repla  libstdc++.so.6.0.33   [.] std::_Rb_tree_insert_and_rebalance(bool, std::_Rb_tree_node_base*, std::_Rb_tree_node_base*, std::_Rb_tree_node_base&)
+     1.62%  book_pool_repla  book_pool_replay      [.] absl::debian3::container_internal::raw_hash_set<absl::debian3::container_internal::FlatHashMapPolicy<unsigned long, itch::book::v2::OrderBook::Node*>, absl::debian3::hash_internal::Hash<unsigned long>, std::equal_to<unsigned long>, std::allocator<std::pair<unsigned long const, itch::book::v2::OrderBook::Node*> > >::prepare_insert(unsigned long)
+     1.56%  book_pool_repla  book_pool_replay      [.] itch::book::v2::OrderBook::replace(unsigned long, unsigned long, unsigned int, unsigned int)
+     1.20%  book_pool_repla  libc.so.6             [.] cfree
+     1.07%  book_pool_repla  libstdc++.so.6.0.33   [.] std::pmr::unsynchronized_pool_resource::do_allocate(unsigned long, unsigned long)
+     1.04%  book_pool_repla  libstdc++.so.6.0.33   [.] 0x00000000001b603e
+
+
+#
+# (Cannot load tips.txt file, please install perf!)
+#

@@ -1,0 +1,29 @@
+==25240== Cachegrind, a high-precision tracing profiler
+==25240== Copyright (C) 2002-2017, and GNU GPL'd, by Nicholas Nethercote et al.
+==25240== Using Valgrind-3.22.0 and LibVEX; rerun with -h for copyright info
+==25240== Command: /tmp/itch-tuning/profile-replay /tmp/itch-tuning/profile-input.itch AAPL --writer 10 --inline --sample 0 --warmup 0 --passes 1 --hints
+==25240== 
+--25240-- warning: L3 cache found, using its data for the LL simulation.
+--25240-- warning: specified LL cache: line_size 64  assoc 12  total_size 18,874,368
+--25240-- warning: simulated LL cache: line_size 64  assoc 18  total_size 18,874,368
+{"mmap_ns":738353,"inspect_ns":13144193,"frames":28002,"updates":20000,"passes":1,"capacity":256,"min_price":1594700,"max_price":1645100,"tick":100,"samples":0,"clock_pair_ns":212,"writer_ns":71782859,"drained_ns":71782859,"full_retries":0,"writer_faults":121,"writer_switches":0,"digest":9075883811098915035,"bid":[1619900,500],"ask":[1620300,139],"publish_ns":null,"observe_ns":null}
+==25240== 
+==25240== I refs:        10,197,849
+==25240== I1  misses:           115
+==25240== LLi misses:           115
+==25240== I1  miss rate:       0.00%
+==25240== LLi miss rate:       0.00%
+==25240== 
+==25240== D refs:         4,269,444  (2,645,071 rd   + 1,624,373 wr)
+==25240== D1  misses:        64,319  (   25,513 rd   +    38,806 wr)
+==25240== LLd misses:        15,970  (   13,969 rd   +     2,001 wr)
+==25240== D1  miss rate:        1.5% (      1.0%     +       2.4%  )
+==25240== LLd miss rate:        0.4% (      0.5%     +       0.1%  )
+==25240== 
+==25240== LL refs:           64,434  (   25,628 rd   +    38,806 wr)
+==25240== LL misses:         16,085  (   14,084 rd   +     2,001 wr)
+==25240== LL miss rate:         0.1% (      0.1%     +       0.1%  )
+==25240== 
+==25240== Branches:       1,149,902  (1,125,313 cond +    24,589 ind)
+==25240== Mispredicts:      105,574  (   89,005 cond +    16,569 ind)
+==25240== Mispred rate:         9.2% (      7.9%     +      67.4%   )

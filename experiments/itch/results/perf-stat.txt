@@ -1,0 +1,38 @@
+perf command: perf stat -x ; -e cycles,instructions,branches,branch-misses,cache-references,cache-misses,task-clock,context-switches,cpu-migrations,page-faults -- /tmp/itch-tuning/build/itch_fast_replay /tmp/itch-tuning/profile-input.itch AAPL --writer 10 --inline --sample 0 --passes 9
+$ uname -a
+Linux t14p 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
+
+$ lscpu -C
+NAME ONE-SIZE ALL-SIZE WAYS TYPE        LEVEL  SETS PHY-LINE COHERENCY-SIZE
+L1d       48K     432K   12 Data            1    64        1             64
+L1i       64K     576K   16 Instruction     1    64        1             64
+L2         2M      18M   16 Unified         2  2048        1             64
+L3        18M      18M   12 Unified         3 24576        1             64
+
+$ perf version
+perf version 6.8.12
+
+$ cat /proc/sys/kernel/perf_event_paranoid
+2
+
+$ ls /sys/bus/event_source/devices
+breakpoint
+kprobe
+msr
+power
+software
+tracepoint
+uprobe
+
+perf exit=0
+{"mmap_ns":6094,"inspect_ns":1027116,"frames":28002,"updates":20000,"passes":9,"capacity":256,"min_price":1594700,"max_price":1645100,"tick":100,"samples":0,"clock_pair_ns":16,"writer_ns":10510292,"drained_ns":10510292,"full_retries":0,"writer_faults":0,"writer_switches":0,"digest":9075883811098915035,"bid":[1619900,500],"ask":[1620300,139],"publish_ns":null,"observe_ns":null}
+<not supported>;;cycles:u;0;100.00;;
+<not supported>;;instructions:u;0;100.00;;
+<not supported>;;branches:u;0;100.00;;
+<not supported>;;branch-misses:u;0;100.00;;
+<not supported>;;cache-references:u;0;100.00;;
+<not supported>;;cache-misses:u;0;100.00;;
+14.28;msec;task-clock:u;14284510;100.00;0.972;CPUs utilized
+0;;context-switches:u;14284510;100.00;0.000;/sec
+0;;cpu-migrations:u;14284510;100.00;0.000;/sec
+281;;page-faults:u;14284510;100.00;19.672;K/sec

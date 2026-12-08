@@ -1,0 +1,29 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 6K of event 'cpu-clock:u'
+# Event count (approx.): 6921765109
+#
+# Children      Self       Samples  Shared Object        Symbol                                                                                                                                                                                                                           IPC   [IPC Coverage]
+# ........  ........  ............  ...................  ...............................................................................................................................................................................................................................  ....................
+#
+   100.00%     0.29%            20  upstream_replay      [.] main                                                                                                                                                                                                                         -      -            
+   100.00%     0.00%             0  libc.so.6            [.] __libc_start_main                                                                                                                                                                                                            -      -            
+   100.00%     0.00%             0  libc.so.6            [.] 0x0000769fcb62a1ca                                                                                                                                                                                                           -      -            
+   100.00%     0.00%             0  upstream_replay      [.] _start                                                                                                                                                                                                                       -      -            
+    98.99%     6.04%           417  upstream_replay      [.] void (anonymous namespace)::dispatch<(anonymous namespace)::Original>(std::basic_string_view<char, std::char_traits<char> >, std::span<std::byte const, 18446744073709551615ul>, std::optional<unsigned int>, unsigned int)  -      -            
+    76.31%     0.87%            60  upstream_replay      [.] (anonymous namespace)::Original::apply(itch::fast::Event const&)                                                                                                                                                             -      -            
+    37.05%    16.56%          1143  upstream_replay      [.] itch::OrderBook::remove(unsigned long)                                                                                                                                                                                       -      -            
+    28.98%    21.27%          1468  upstream_replay      [.] itch::OrderBook::add(unsigned long, itch::Side, unsigned int, unsigned int)                                                                                                                                                  -      -            
+    22.65%    11.23%           775  upstream_replay      [.] itch::OrderBook::erase(itch::Order&)                                                                                                                                                                                         -      -            
+    15.46%    15.46%          1067  upstream_replay      [.] itch::detail::BookSide::best() const                                                                                                                                                                                         -      -            
+    11.53%    11.52%           795  upstream_replay      [.] itch::detail::BookSide::unlink(itch::Order&)                                                                                                                                                                                 -      -            
+     7.25%     6.67%           460  upstream_replay      [.] itch::detail::BookSide::append(itch::Order&)                                                                                                                                                                                 -      -            
+     6.35%     4.04%           279  upstream_replay      [.] itch::OrderBook::replace(unsigned long, unsigned long, unsigned int, unsigned int)                                                                                                                                           -      -            
+
+
+#
+# (Cannot load tips.txt file, please install perf!)
+#

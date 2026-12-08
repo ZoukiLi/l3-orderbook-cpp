@@ -1,0 +1,12 @@
+# started on Wed Dec  2 21:33:07 2026
+
+
+ Performance counter stats for './build/ob-common/upstream_replay DATA/20191230.BX_ITCH_50 itch5 1024 bbo all' (3 runs):
+
+           7664.54 msec task-clock:u                     #    0.515 CPUs utilized               ( +-  4.45% )
+                 0      context-switches:u               #    0.000 /sec                      
+                 0      cpu-migrations:u                 #    0.000 /sec                      
+            115494      page-faults:u                    #   15.069 K/sec                       ( +-  0.00% )
+
+            14.882 +- 0.909 seconds time elapsed  ( +-  6.11% )
+

@@ -1,0 +1,27 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 5K of event 'cpu-clock:u'
+# Event count (approx.): 5994984793
+#
+# Overhead       Samples  Shared Object        Symbol                                                                                                                                                                                                                                                                       IPC   [IPC Coverage]
+# ........  ............  ...................  ...........................................................................................................................................................................................................................................................................  ....................
+#
+    22.60%          1351  upstream_replay      [.] itch::OrderBook::add(unsigned long, itch::Side, unsigned int, unsigned int)                                                                                                                                                                                              -      -            
+    18.74%          1120  upstream_replay      [.] itch::detail::BookSide::unlink(itch::Order&)                                                                                                                                                                                                                             -      -            
+    15.59%           932  upstream_replay      [.] itch::OrderBook::remove(unsigned long)                                                                                                                                                                                                                                   -      -            
+    11.59%           693  upstream_replay      [.] itch::detail::BookSide::append(itch::Order&)                                                                                                                                                                                                                             -      -            
+    11.46%           685  upstream_replay      [.] itch::OrderBook::erase(itch::Order&)                                                                                                                                                                                                                                     -      -            
+     8.45%           505  upstream_replay      [.] void (anonymous namespace)::dispatch<(anonymous namespace)::Original>(std::basic_string_view<char, std::char_traits<char> >, std::span<std::byte const, 18446744073709551615ul>, std::optional<unsigned int>, unsigned int)                                              -      -            
+     4.57%           273  upstream_replay      [.] itch::OrderBook::replace(unsigned long, unsigned long, unsigned int, unsigned int)                                                                                                                                                                                       -      -            
+     2.58%           154  upstream_replay      [.] itch::OrderBook::reduce(unsigned long, unsigned int)                                                                                                                                                                                                                     -      -            
+     1.17%            70  upstream_replay      [.] (anonymous namespace)::Original::apply(itch::fast::Event const&)                                                                                                                                                                                                         -      -            
+     0.69%            41  upstream_replay      [.] itch::OrderPool::refill(itch::OrderPool::ThreadCache&)                                                                                                                                                                                                                   -      -            
+     0.57%            34  upstream_replay      [.] itch::OrderPool::release(itch::Order*)                                                                                                                                                                                                                                   -      -            
+
+
+#
+# (Cannot load tips.txt file, please install perf!)
+#

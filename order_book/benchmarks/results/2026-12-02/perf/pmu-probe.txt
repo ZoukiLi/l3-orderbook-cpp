@@ -1,0 +1,15 @@
+# started on Wed Dec  2 21:25:41 2026
+
+
+ Performance counter stats for 'true':
+
+   <not supported>      cycles:u                                                              
+   <not supported>      instructions:u                                                        
+   <not supported>      cache-misses:u                                                        
+
+       0.001318010 seconds time elapsed
+
+       0.000215000 seconds user
+       0.000000000 seconds sys
+
+

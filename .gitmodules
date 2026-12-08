@@ -1,0 +1,3 @@
+[submodule "third_party/itch5-orderbook"]
+	path = third_party/itch5-orderbook
+	url = https://github.com/danielsezhang/itch5-orderbook.git

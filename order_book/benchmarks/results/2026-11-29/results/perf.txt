@@ -1,0 +1,88 @@
+v1
+perf stat
+1792.46 msec task-clock:u # 0.778 CPUs utilized
+0 context-switches:u # 0.000 /sec
+372 page-faults:u # 207.536 /sec
+<not supported> cycles:u
+<not supported> instructions:u
+<not supported> cache-misses:u
+2.302591604 seconds time elapsed
+perf record -e cpu-clock:u -F 997
+# Total Lost Samples: 0
+# Samples: 1K of event 'cpu-clock:u'
+# Event count (approx.): 1854563641
+47.54% [.] void (anonymous namespace)::apply<itch::ReferenceBook>(itch::ReferenceBook&, itch::fast::Event const&, bool) [clone .isra.0]
+17.58% [.] itch::ReferenceBook::add(unsigned long, char, unsigned int, unsigned int)
+9.19% [.] std::_Rb_tree_rebalance_for_erase(std::_Rb_tree_node_base*, std::_Rb_tree_node_base&)
+5.84% [.] std::_Rb_tree_insert_and_rebalance(bool, std::_Rb_tree_node_base*, std::_Rb_tree_node_base*, std::_Rb_tree_node_base&)
+4.06% [.] main
+3.35% [.] void itch::fast::decode_into<false, false>(std::span<std::byte const, 18446744073709551615ul>, itch::fast::Event&)
+2.16% [.] malloc
+1.89% [.] cfree
+
+std
+perf stat
+784.99 msec task-clock:u # 0.440 CPUs utilized
+0 context-switches:u # 0.000 /sec
+2393 page-faults:u # 3.048 K/sec
+<not supported> cycles:u
+<not supported> instructions:u
+<not supported> cache-misses:u
+1.783702941 seconds time elapsed
+perf record -e cpu-clock:u -F 997
+# Total Lost Samples: 0
+# Samples: 794 of event 'cpu-clock:u'
+# Event count (approx.): 796389146
+52.77% [.] void (anonymous namespace)::apply<itch::ReferenceBook>(itch::ReferenceBook&, itch::fast::Event const&, bool)
+9.32% [.] void (anonymous namespace)::run<false, false>(std::span<std::byte const, 18446744073709551615ul>, unsigned short, unsigned int, bool)
+8.82% [.] itch::ReferenceBook::replace(unsigned long, unsigned long, unsigned int, unsigned int)
+7.93% [.] void itch::fast::decode_into<false, false>(std::span<std::byte const, 18446744073709551615ul>, itch::fast::Event&)
+4.66% [.] std::_Hashtable<unsigned long, std::pair<unsigned long const, itch::ReferenceBook::Node*>, std::allocator<std::pair<unsigned long const, itch::ReferenceBook::Node*> >, std::__detail::_Select1st, std::equal_to<unsigned long>, absl::debian3::hash_internal::Hash<unsigned long>, std::__detail::_Mod_range_hashing, std::__detail::_Default_ranged_hash, std::__detail::_Prime_rehash_policy, std::__detail::_Hashtable_traits<true, false, true> >::_M_erase(unsigned long, std::__detail::_Hash_node_base*, std::__detail::_Hash_node<std::pair<unsigned long const, itch::ReferenceBook::Node*>, true>*)
+2.14% [.] bool itch::fast::is_book_frame<false>(std::span<std::byte const, 18446744073709551615ul>, unsigned short)
+1.89% [.] std::_Hashtable<unsigned long, std::pair<unsigned long const, itch::ReferenceBook::Node*>, std::allocator<std::pair<unsigned long const, itch::ReferenceBook::Node*> >, std::__detail::_Select1st, std::equal_to<unsigned long>, absl::debian3::hash_internal::Hash<unsigned long>, std::__detail::_Mod_range_hashing, std::__detail::_Default_ranged_hash, std::__detail::_Prime_rehash_policy, std::__detail::_Hashtable_traits<true, false, true> >::_M_insert_unique_node(unsigned long, unsigned long, std::__detail::_Hash_node<std::pair<unsigned long const, itch::ReferenceBook::Node*>, true>*, unsigned long)
+1.64% [.] cfree
+1.51% [.] std::_Hashtable<unsigned long, std::pair<unsigned long const, itch::ReferenceBook::Node*>, std::allocator<std::pair<unsigned long const, itch::ReferenceBook::Node*> >, std::__detail::_Select1st, std::equal_to<unsigned long>, absl::debian3::hash_internal::Hash<unsigned long>, std::__detail::_Mod_range_hashing, std::__detail::_Default_ranged_hash, std::__detail::_Prime_rehash_policy, std::__detail::_Hashtable_traits<true, false, true> >::erase(std::__detail::_Node_const_iterator<std::pair<unsigned long const, itch::ReferenceBook::Node*>, false, true>)
+
+v2
+perf stat
+679.03 msec task-clock:u # 0.437 CPUs utilized
+0 context-switches:u # 0.000 /sec
+3198 page-faults:u # 4.710 K/sec
+<not supported> cycles:u
+<not supported> instructions:u
+<not supported> cache-misses:u
+1.555623142 seconds time elapsed
+perf record -e cpu-clock:u -F 997
+# Total Lost Samples: 0
+# Samples: 676 of event 'cpu-clock:u'
+# Event count (approx.): 678034084
+32.40% [.] void (anonymous namespace)::apply<itch::ReferenceBook>(itch::ReferenceBook&, itch::fast::Event const&, bool)
+27.22% [.] itch::ReferenceBook::add(unsigned long, char, unsigned int, unsigned int)
+12.13% [.] void (anonymous namespace)::run<false, false>(std::span<std::byte const, 18446744073709551615ul>, unsigned short, unsigned int, bool)
+11.98% [.] itch::ReferenceBook::replace(unsigned long, unsigned long, unsigned int, unsigned int)
+7.99% [.] void itch::fast::decode_into<false, false>(std::span<std::byte const, 18446744073709551615ul>, itch::fast::Event&)
+3.70% [.] absl::debian3::container_internal::raw_hash_set<absl::debian3::container_internal::FlatHashMapPolicy<unsigned long, itch::ReferenceBook::Node*>, absl::debian3::hash_internal::Hash<unsigned long>, std::equal_to<unsigned long>, std::allocator<std::pair<unsigned long const, itch::ReferenceBook::Node*> > >::prepare_insert(unsigned long)
+1.33% [.] bool itch::fast::is_book_frame<false>(std::span<std::byte const, 18446744073709551615ul>, unsigned short)
+1.18% [.] std::_Rb_tree_decrement(std::_Rb_tree_node_base const*)
+
+touch
+perf stat
+593.11 msec task-clock:u # 0.438 CPUs utilized
+0 context-switches:u # 0.000 /sec
+3199 page-faults:u # 5.394 K/sec
+<not supported> cycles:u
+<not supported> instructions:u
+<not supported> cache-misses:u
+1.355636462 seconds time elapsed
+perf record -e cpu-clock:u -F 997
+# Total Lost Samples: 0
+# Samples: 782 of event 'cpu-clock:u'
+# Event count (approx.): 784353038
+35.55% [.] void (anonymous namespace)::apply<itch::ReferenceBook>(itch::ReferenceBook&, itch::fast::Event const&, bool)
+27.37% [.] itch::ReferenceBook::add(unsigned long, char, unsigned int, unsigned int)
+11.89% [.] itch::ReferenceBook::replace(unsigned long, unsigned long, unsigned int, unsigned int)
+11.51% [.] void (anonymous namespace)::run<false, false>(std::span<std::byte const, 18446744073709551615ul>, unsigned short, unsigned int, bool)
+6.01% [.] void itch::fast::decode_into<false, false>(std::span<std::byte const, 18446744073709551615ul>, itch::fast::Event&)
+2.30% [.] absl::debian3::container_internal::raw_hash_set<absl::debian3::container_internal::FlatHashMapPolicy<unsigned long, itch::ReferenceBook::Node*>, absl::debian3::hash_internal::Hash<unsigned long>, std::equal_to<unsigned long>, std::allocator<std::pair<unsigned long const, itch::ReferenceBook::Node*> > >::prepare_insert(unsigned long)
+1.53% [.] std::_Rb_tree_decrement(std::_Rb_tree_node_base const*)
+1.41% [.] bool itch::fast::is_book_frame<false>(std::span<std::byte const, 18446744073709551615ul>, unsigned short)

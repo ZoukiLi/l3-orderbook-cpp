@@ -1,0 +1,109 @@
+--- a/include/itch/order_book.hpp
++++ b/include/itch/order_book.hpp
+@@ -6,6 +6,7 @@
+ #include <cstddef>
+ #include <cstdint>
+ #include <map>
++#include <absl/container/flat_hash_map.h>
+ #include <optional>
+ #include <vector>
+ 
+@@ -91,32 +92,16 @@
+ // Open-addressed reference -> order map with linear probing and backward-shift deletion.
+ class ReferenceMap {
+  public:
+-  ReferenceMap();
+   [[nodiscard]] Order* find(std::uint64_t key) const noexcept;
+   void insert(std::uint64_t key, Order* value);
+   void erase(std::uint64_t key) noexcept;
+-  [[nodiscard]] std::size_t size() const noexcept { return size_; }
+-  template <typename F>
+-  void for_each(F&& visit) const {
+-    for (const auto& entry : entries_) {
+-      if (entry.value != nullptr) visit(entry.value);
+-    }
++  [[nodiscard]] std::size_t size() const noexcept { return entries_.size(); }
++  template<class F> void for_each(F&& visit) const {
++    for (const auto& entry : entries_) visit(entry.second);
+   }
++ private:
++  absl::flat_hash_map<std::uint64_t, Order*> entries_;
+ 
+- private:
+-  struct Entry {
+-    std::uint64_t key;
+-    Order* value;
+-  };
+-  [[nodiscard]] std::size_t home(std::uint64_t key) const noexcept {
+-    return static_cast<std::size_t>((key * 0x9E3779B97F4A7C15ull) >> shift_);
+-  }
+-  void grow();
+-
+-  std::vector<Entry> entries_;
+-  std::size_t mask_{};
+-  unsigned shift_{};
+-  std::size_t size_{};
+ };
+ 
+ }  // namespace detail
+--- a/src/order_book.cpp
++++ b/src/order_book.cpp
+@@ -193,52 +193,15 @@
+   return out;
+ }
+ 
+-ReferenceMap::ReferenceMap() : entries_(64), mask_(63), shift_(64 - 6) {}
+-
+ Order* ReferenceMap::find(std::uint64_t key) const noexcept {
+-  for (std::size_t index = home(key);; index = (index + 1) & mask_) {
+-    const Entry& entry = entries_[index];
+-    if (entry.value == nullptr) return nullptr;
+-    if (entry.key == key) return entry.value;
+-  }
+-}
+-
++  const auto it = entries_.find(key);
++  return it == entries_.end() ? nullptr : it->second;
++}
+ void ReferenceMap::insert(std::uint64_t key, Order* value) {
+-  if ((size_ + 1) * 2 > entries_.size()) grow();
+-  std::size_t index = home(key);
+-  while (entries_[index].value != nullptr) index = (index + 1) & mask_;
+-  entries_[index] = {key, value};
+-  ++size_;
+-}
+-
++  entries_.try_emplace(key, value);
++}
+ void ReferenceMap::erase(std::uint64_t key) noexcept {
+-  std::size_t hole = home(key);
+-  while (entries_[hole].key != key || entries_[hole].value == nullptr) {
+-    if (entries_[hole].value == nullptr) return;
+-    hole = (hole + 1) & mask_;
+-  }
+-  // Shift later members of the probe run back so lookups never stop at a false gap.
+-  for (std::size_t next = (hole + 1) & mask_; entries_[next].value != nullptr;
+-       next = (next + 1) & mask_) {
+-    const std::size_t want = home(entries_[next].key);
+-    if (((next - want) & mask_) >= ((next - hole) & mask_)) {
+-      entries_[hole] = entries_[next];
+-      hole = next;
+-    }
+-  }
+-  entries_[hole] = {};
+-  --size_;
+-}
+-
+-void ReferenceMap::grow() {
+-  std::vector<Entry> old(entries_.size() * 2);
+-  old.swap(entries_);
+-  mask_ = entries_.size() - 1;
+-  --shift_;
+-  size_ = 0;
+-  for (const Entry& entry : old) {
+-    if (entry.value != nullptr) insert(entry.key, entry.value);
+-  }
++  entries_.erase(key);
+ }
+ 
+ }  // namespace detail

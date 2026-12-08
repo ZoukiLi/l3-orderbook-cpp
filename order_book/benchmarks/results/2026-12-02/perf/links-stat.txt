@@ -1,0 +1,12 @@
+# started on Wed Dec  2 21:31:55 2026
+
+
+ Performance counter stats for './build/ob-common/common_replay DATA/20191230.BX_ITCH_50 links 64 bbo all' (3 runs):
+
+           9753.53 msec task-clock:u                     #    0.619 CPUs utilized               ( +-  4.94% )
+                 0      context-switches:u               #    0.000 /sec                      
+                 0      cpu-migrations:u                 #    0.000 /sec                      
+             34138      page-faults:u                    #    3.500 K/sec                       ( +-  0.00% )
+
+            15.749 +- 0.661 seconds time elapsed  ( +-  4.20% )
+

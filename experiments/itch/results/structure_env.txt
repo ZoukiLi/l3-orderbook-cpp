@@ -1,0 +1,8 @@
+Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39
+g++-14 (Ubuntu 14.2.0-4ubuntu2~24.04.1) 14.2.0
+flags=-std=c++20 -O3 -DNDEBUG -march=native -Wall -Wextra cpu=12 repeats=7 order_seed=26011
+model name	: Intel(R) Core(TM) Ultra 5 125H
+sha256 fast_book.hpp b4a73abd84d3fb945e698dec80fe35df992fc7ff04ad412d41c7b764ab770647
+sha256 book_index.hpp 8fa039642d7c3c70a477afde429a401885e30fdcf64aa37874be462f5d8c67e0
+sha256 structure_probe.cpp 5dbe7849ca62a12977658466ebf4fd91f960a0a56b3e7b92c40f53ab70dbe027
+sha256 run_structure_probe.py 3508d46f5cb870f20786ee3780add5d5af96c01a95a8a8fd0970f8affe9b4e0c

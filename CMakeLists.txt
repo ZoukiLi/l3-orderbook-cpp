@@ -1,0 +1,142 @@
+cmake_minimum_required(VERSION 3.28)
+project(llcpp_lab LANGUAGES CXX)
+
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+find_package(Threads REQUIRED)
+
+# 线程工具只包含头文件。测试目标通过这个库继承头文件路径和线程依赖。
+add_library(thread_util INTERFACE)
+target_compile_features(thread_util INTERFACE cxx_std_20)
+target_include_directories(thread_util INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}")
+target_link_libraries(thread_util INTERFACE Threads::Threads)
+
+enable_testing()
+# 同一个程序可以直接运行看输出，也可以通过 CTest 验证。
+add_executable(thread_test test/thread_test.cpp)
+target_link_libraries(thread_test PRIVATE thread_util)
+add_test(NAME thread_util COMMAND thread_test)
+
+add_executable(thread_pool_test test/thread_pool_test.cpp)
+target_link_libraries(thread_pool_test PRIVATE thread_util)
+add_test(NAME thread_pool COMMAND thread_pool_test)
+set_tests_properties(thread_pool PROPERTIES TIMEOUT 15)
+
+# 内存池也是普通头文件，单独编译用例，方便和线程测试分开运行。
+add_library(mem_pool_util INTERFACE)
+target_compile_features(mem_pool_util INTERFACE cxx_std_20)
+target_include_directories(mem_pool_util INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}")
+
+add_executable(mem_pool_test test/mem_pool_test.cpp)
+target_link_libraries(mem_pool_test PRIVATE mem_pool_util)
+add_test(NAME mem_pool COMMAND mem_pool_test)
+
+# 两个模块均为头文件。队列本身独立，日志工具在此基础上增加后台线程依赖。
+add_library(spsc_queue_util INTERFACE)
+target_compile_features(spsc_queue_util INTERFACE cxx_std_20)
+target_include_directories(spsc_queue_util INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}")
+
+add_library(async_logger_util INTERFACE)
+target_link_libraries(async_logger_util INTERFACE spsc_queue_util Threads::Threads)
+
+add_executable(spsc_queue_test test/spsc_queue_test.cpp)
+target_link_libraries(spsc_queue_test PRIVATE spsc_queue_util Threads::Threads)
+add_test(NAME spsc_queue COMMAND spsc_queue_test)
+
+add_executable(logger_test test/logger_test.cpp)
+target_link_libraries(logger_test PRIVATE async_logger_util)
+add_test(NAME async_logger COMMAND logger_test)
+set_tests_properties(spsc_queue async_logger PROPERTIES TIMEOUT 15)
+
+# 单写多读的快照和多播环共用一份小行情示例。
+add_library(market_data_util INTERFACE)
+target_compile_features(market_data_util INTERFACE cxx_std_20)
+target_include_directories(market_data_util INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}")
+add_executable(market_data_util_test test/market_data_util_test.cpp)
+target_link_libraries(market_data_util_test PRIVATE market_data_util Threads::Threads)
+add_test(NAME market_data_util COMMAND market_data_util_test)
+set_tests_properties(market_data_util PROPERTIES TIMEOUT 15)
+
+add_subdirectory(experiments/matcher)
+
+set(ORDER_BOOK_VERSION v1 CACHE STRING "手动查单工具使用的版本 v1/v2")
+add_executable(order_book_replay order_book/tools/replay.cpp)
+target_compile_features(order_book_replay PRIVATE cxx_std_20)
+if(ORDER_BOOK_VERSION STREQUAL "v2")
+    find_package(absl CONFIG REQUIRED)
+    target_compile_definitions(order_book_replay PRIVATE QUERY_BOOK_V2)
+    target_link_libraries(order_book_replay PRIVATE absl::flat_hash_map)
+elseif(NOT ORDER_BOOK_VERSION STREQUAL "v1")
+    message(FATAL_ERROR "ORDER_BOOK_VERSION must be v1 or v2")
+endif()
+
+find_package(Python3 COMPONENTS Interpreter QUIET)
+if(Python3_Interpreter_FOUND)
+    add_test(NAME order_book_queries COMMAND "${Python3_EXECUTABLE}"
+             "${CMAKE_CURRENT_SOURCE_DIR}/order_book/tests/itch_reference_queries.py" $<TARGET_FILE:order_book_replay>)
+endif()
+
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    find_package(absl CONFIG QUIET)
+    if(TARGET absl::flat_hash_map)
+        # 跨线程批量池需要原生的双字 CAS。
+        if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
+            add_subdirectory(order_book/sharded_replay)
+        endif()
+        add_executable(v3_fifo_test order_book/tests/v3_fifo.cpp)
+        target_compile_features(v3_fifo_test PRIVATE cxx_std_20)
+        target_link_libraries(v3_fifo_test PRIVATE absl::flat_hash_map absl::inlined_vector)
+        add_test(NAME order_book_v3_fifo COMMAND v3_fifo_test)
+        set(ITCH5_SOURCE_DIR "" CACHE PATH "可选的 itch5-orderbook 源码目录，供共同 parser 对照使用")
+        if(ITCH5_SOURCE_DIR)
+            if(NOT EXISTS "${ITCH5_SOURCE_DIR}/include/itch/parser.hpp")
+                message(FATAL_ERROR "Missing itch/parser.hpp in ${ITCH5_SOURCE_DIR}. Run 'git submodule update --init --recursive' from the repository root or set -DITCH5_SOURCE_DIR=/path/to/itch5-orderbook.")
+            endif()
+            foreach(target common_replay upstream_replay)
+                add_executable(${target} order_book/benchmarks/common_replay.cpp)
+                target_include_directories(${target} PRIVATE "${ITCH5_SOURCE_DIR}/include")
+                target_compile_features(${target} PRIVATE cxx_std_20)
+                if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
+                    target_compile_options(${target} PRIVATE -mcx16)
+                endif()
+            endforeach()
+            target_link_libraries(common_replay PRIVATE absl::flat_hash_map absl::inlined_vector)
+            target_compile_definitions(upstream_replay PRIVATE COMPARE_UPSTREAM)
+            target_sources(upstream_replay PRIVATE "${ITCH5_SOURCE_DIR}/src/order_book.cpp"
+                           "${ITCH5_SOURCE_DIR}/src/order_pool.cpp")
+            target_link_libraries(upstream_replay PRIVATE atomic)
+        endif()
+        # 按需复跑 12 月 1 日市场订阅实验。各版本日常测速统一走 common_replay。
+        add_executable(historical_benchmark EXCLUDE_FROM_ALL
+                       order_book/benchmarks/results/2026-12-01/historical_benchmark.cpp)
+        add_executable(historical_correctness order_book/tests/historical_correctness.cpp)
+        foreach(target historical_benchmark historical_correctness)
+            target_compile_features(${target} PRIVATE cxx_std_20)
+            target_link_libraries(${target} PRIVATE absl::flat_hash_map)
+        endforeach()
+        add_test(NAME order_book_lifecycle COMMAND historical_correctness --self-test)
+        set(ITCH_TEST_FILE "" CACHE FILEPATH "本地未压缩 BinaryFILE 行情，可选的 CTest 历史回放")
+        if(ITCH_TEST_FILE)
+            add_test(NAME order_book_historical COMMAND historical_correctness "${ITCH_TEST_FILE}")
+        endif()
+    elseif(ITCH5_SOURCE_DIR)
+        message(FATAL_ERROR "The ITCH replay benchmarks require the Abseil development package (libabsl-dev).")
+    else()
+        message(STATUS "Install libabsl-dev to build the v1/v2 historical comparison")
+    endif()
+endif()
+
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    add_executable(itch_fast_replay experiments/itch/fast_replay.cpp)
+    target_compile_features(itch_fast_replay PRIVATE cxx_std_20)
+    target_link_libraries(itch_fast_replay PRIVATE Threads::Threads)
+    add_executable(itch_fast_test test/itch_fast_test.cpp)
+    target_compile_features(itch_fast_test PRIVATE cxx_std_20)
+    target_link_libraries(itch_fast_test PRIVATE Threads::Threads)
+    add_test(NAME itch_fast_l1_l2_l3 COMMAND itch_fast_test)
+    add_executable(itch_downstream_demo experiments/itch/downstream_example.cpp)
+    target_compile_features(itch_downstream_demo PRIVATE cxx_std_20)
+    target_link_libraries(itch_downstream_demo PRIVATE Threads::Threads)
+endif()
+

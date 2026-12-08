@@ -1,0 +1,249 @@
+ Percent |	Source code & Disassembly of common_replay for cpu-clock:u (1314 samples, percent: local period)
+----------------------------------------------------------------------------------------------------------------
+         :
+         :
+         :
+         : 3     Disassembly of section .text:
+         :
+         : 5     0000000000032d10 <itch::book::v3::OrderBook<itch::book::v3::Intrusive>::detach(itch::book::v3::OrderBook<itch::book::v3::Intrusive>::Node*, itch::book::v3::OrderBook<itch::book::v3::Intrusive>::PriceLevel*)>:
+         : 6     void append(Node* n, PriceLevel* dest, OrderId id, char s, Price p, std::uint32_t qty) {
+         : 7     n->order = {id, s, p, qty, arrival_++};
+         : 8     dest->fifo.append(n, links_);
+         : 9     dest->shares += qty;
+         : 10    }
+         : 11    void detach(Node* n, PriceLevel* keep = nullptr) {
+    0.84 :   32d10:  push   %rbp
+    0.00 :   32d11:  mov    %rsp,%rbp
+    0.00 :   32d14:  push   %rbx
+    0.00 :   32d15:  push   %rax
+         : 16    auto& side(char s) { return s == 'B' ? bids_ : asks_; }
+    0.00 :   32d16:  lea    0xa0(%rdi),%rax
+    0.00 :   32d1d:  add    $0x18,%rdi
+    0.00 :   32d21:  cmpb   $0x42,0x8(%rsi)
+   37.21 :   32d25:  cmovne %rax,%rdi
+         : 21    auto& prices = side(n->order.side);
+         : 22    auto* l = &prices.live(n->order.price);
+    0.68 :   32d29:  mov    0xc(%rsi),%ecx
+         : 24    _GLIBCXX_CONSTEXPR __normal_iterator() _GLIBCXX_NOEXCEPT
+         : 25    : _M_current(_Iterator()) { }
+         :
+         : 27    explicit _GLIBCXX20_CONSTEXPR
+         : 28    __normal_iterator(const _Iterator& __i) _GLIBCXX_NOEXCEPT
+         : 29    : _M_current(__i) { }
+    0.08 :   32d2c:  mov    0x10(%rdi),%rax
+    6.62 :   32d30:  mov    0x18(%rdi),%r8
+         : 32    const __normal_iterator<_Iterator, _Container>& __rhs)
+         : 33    noexcept(noexcept(__lhs.base() == __rhs.base()))
+         : 34    requires requires {
+         : 35    { __lhs.base() == __rhs.base() } -> std::convertible_to<bool>;
+         : 36    }
+         : 37    { return __lhs.base() == __rhs.base(); }
+    0.99 :   32d34:  cmp    %r8,%rax
+         : 39    static Price price(Index i) {
+         : 40    const std::uint64_t p = i < 10000 ? i : 10000 + std::uint64_t(i - 10000) * 100;
+         : 41    return static_cast<Price>(std::min<std::uint64_t>(p, UINT32_MAX));
+         : 42    }
+         : 43    bool inside(Price p) const {
+         : 44    return !slots_.empty() && on_grid(p) && tick(p) - base_ < width_;
+    0.00 :   32d37:  je     32dae <itch::book::v3::OrderBook<itch::book::v3::Intrusive>::detach(itch::book::v3::OrderBook<itch::book::v3::Intrusive>::Node*, itch::book::v3::OrderBook<itch::book::v3::Intrusive>::PriceLevel*)+0x9e>
+         : 46    static bool on_grid(Price p) { return p < 10000 || p % 100 == 0; }
+    0.53 :   32d39:  cmp    $0x2710,%ecx
+    0.00 :   32d3f:  jae    32d50 <itch::book::v3::OrderBook<itch::book::v3::Intrusive>::detach(itch::book::v3::OrderBook<itch::book::v3::Intrusive>::Node*, itch::book::v3::OrderBook<itch::book::v3::Intrusive>::PriceLevel*)+0x40>
+         : 49    return !slots_.empty() && on_grid(p) && tick(p) - base_ < width_;
+    0.00 :   32d41:  mov    %ecx,%r9d
+    0.00 :   32d44:  sub    0x8(%rdi),%r9d
+    0.00 :   32d48:  cmp    0x4(%rdi),%r9d
+         : 53    const auto it = overflow_.find(p);
+         : 54    return it == overflow_.end() ? nullptr : &it->second;
+         : 55    }
+         : 56    // 已由订单号命中活单，该单原挂价必有价档。
+         : 57    LevelData& live(Price p) {
+         : 58    if (inside(p)) return slots_[tick(p) - base_];
+    0.00 :   32d4c:  jb     32d87 <itch::book::v3::OrderBook<itch::book::v3::Intrusive>::detach(itch::book::v3::OrderBook<itch::book::v3::Intrusive>::Node*, itch::book::v3::OrderBook<itch::book::v3::Intrusive>::PriceLevel*)+0x77>
+    0.00 :   32d4e:  jmp    32dae <itch::book::v3::OrderBook<itch::book::v3::Intrusive>::detach(itch::book::v3::OrderBook<itch::book::v3::Intrusive>::Node*, itch::book::v3::OrderBook<itch::book::v3::Intrusive>::PriceLevel*)+0x9e>
+         : 61    static bool on_grid(Price p) { return p < 10000 || p % 100 == 0; }
+    0.08 :   32d50:  imul   $0xc28f5c29,%ecx,%r9d
+    0.00 :   32d57:  ror    $0x2,%r9d
+    0.00 :   32d5b:  cmp    $0x28f5c29,%r9d
+         : 65    return !slots_.empty() && on_grid(p) && tick(p) - base_ < width_;
+    0.00 :   32d62:  jae    32dae <itch::book::v3::OrderBook<itch::book::v3::Intrusive>::detach(itch::book::v3::OrderBook<itch::book::v3::Intrusive>::Node*, itch::book::v3::OrderBook<itch::book::v3::Intrusive>::PriceLevel*)+0x9e>
+         : 67    static Index tick(Price p) { return p < 10000 ? p : 10000 + (p - 10000) / 100; }
+    0.15 :   32d64:  lea    -0x2710(%rcx),%r9d
+    0.15 :   32d6b:  imul   $0x51eb851f,%r9,%r9
+    0.08 :   32d72:  shr    $0x25,%r9
+         : 71    return !slots_.empty() && on_grid(p) && tick(p) - base_ < width_;
+    0.08 :   32d76:  sub    0x8(%rdi),%r9d
+    0.46 :   32d7a:  add    $0x2710,%r9d
+    0.23 :   32d81:  cmp    0x4(%rdi),%r9d
+         : 75    if (inside(p)) return slots_[tick(p) - base_];
+    0.08 :   32d85:  jae    32dae <itch::book::v3::OrderBook<itch::book::v3::Intrusive>::detach(itch::book::v3::OrderBook<itch::book::v3::Intrusive>::Node*, itch::book::v3::OrderBook<itch::book::v3::Intrusive>::PriceLevel*)+0x9e>
+    0.15 :   32d87:  mov    %r9d,%r9d
+         : 78    _GLIBCXX_NODISCARD _GLIBCXX20_CONSTEXPR
+         : 79    reference
+         : 80    operator[](size_type __n) _GLIBCXX_NOEXCEPT
+         : 81    {
+         : 82    __glibcxx_requires_subscript(__n);
+         : 83    return *(this->_M_impl._M_start + __n);
+    0.00 :   32d8a:  lea    (%r9,%r9,2),%r9
+    0.68 :   32d8e:  lea    (%rax,%r9,8),%r9
+         : 86    n->hook = {tail, nullptr};
+         : 87    if (tail) tail->hook.next = n; else head = n;
+         : 88    tail = n;
+         : 89    }
+         : 90    void unlink(N* n, State&) {
+         : 91    const auto [prev, next] = n->hook;
+    0.23 :   32d92:  mov    0x20(%rsi),%r10
+    1.83 :   32d96:  mov    0x28(%rsi),%r11
+         : 94    if (prev) prev->hook.next = next; else head = next;
+    1.52 :   32d9a:  test   %r10,%r10
+    0.00 :   32d9d:  jne    32df5 <itch::book::v3::OrderBook<itch::book::v3::Intrusive>::detach(itch::book::v3::OrderBook<itch::book::v3::Intrusive>::Node*, itch::book::v3::OrderBook<itch::book::v3::Intrusive>::PriceLevel*)+0xe5>
+    0.00 :   32d9f:  mov    %r11,0x8(%r9)
+         : 98    if (next) next->hook.prev = prev; else tail = prev;
+    7.84 :   32da3:  test   %r11,%r11
+    0.00 :   32da6:  jne    32dfe <itch::book::v3::OrderBook<itch::book::v3::Intrusive>::detach(itch::book::v3::OrderBook<itch::book::v3::Intrusive>::Node*, itch::book::v3::OrderBook<itch::book::v3::Intrusive>::PriceLevel*)+0xee>
+    0.15 :   32da8:  mov    %r10,0x10(%r9)
+    1.75 :   32dac:  jmp    32e02 <itch::book::v3::OrderBook<itch::book::v3::Intrusive>::detach(itch::book::v3::OrderBook<itch::book::v3::Intrusive>::Node*, itch::book::v3::OrderBook<itch::book::v3::Intrusive>::PriceLevel*)+0xf2>
+         : 103   _M_rightmost() const _GLIBCXX_NOEXCEPT
+         : 104   { return this->_M_impl._M_header._M_right; }
+         :
+         : 106   _Link_type
+         : 107   _M_mbegin() const _GLIBCXX_NOEXCEPT
+         : 108   { return static_cast<_Link_type>(this->_M_impl._M_header._M_parent); }
+    0.00 :   32dae:  mov    0x58(%rdi),%r11
+         : 110   (this->_M_impl._M_header._M_parent);
+         : 111   }
+         :
+         : 113   _Base_ptr
+         : 114   _M_end() _GLIBCXX_NOEXCEPT
+         : 115   { return &this->_M_impl._M_header; }
+    0.00 :   32db2:  lea    0x50(%rdi),%r9
+         : 117   _Compare, _Alloc>::iterator
+         : 118   _Rb_tree<_Key, _Val, _KeyOfValue, _Compare, _Alloc>::
+         : 119   _M_lower_bound(_Link_type __x, _Base_ptr __y,
+         : 120   const _Key& __k)
+         : 121   {
+         : 122   while (__x != 0)
+    0.00 :   32db6:  test   %r11,%r11
+    0.00 :   32db9:  je     32de4 <itch::book::v3::OrderBook<itch::book::v3::Intrusive>::detach(itch::book::v3::OrderBook<itch::book::v3::Intrusive>::Node*, itch::book::v3::OrderBook<itch::book::v3::Intrusive>::PriceLevel*)+0xd4>
+    0.00 :   32dbb:  mov    %r9,%r10
+    0.00 :   32dbe:  xchg   %ax,%ax
+         : 127   struct less : public binary_function<_Tp, _Tp, bool>
+         : 128   {
+         : 129   _GLIBCXX14_CONSTEXPR
+         : 130   bool
+         : 131   operator()(const _Tp& __x, const _Tp& __y) const
+         : 132   { return __x < __y; }
+    0.00 :   32dc0:  xor    %ebx,%ebx
+    0.00 :   32dc2:  cmp    %ecx,0x20(%r11)
+    0.08 :   32dc6:  setb   %bl
+         : 136   if (!_M_impl._M_key_compare(_S_key(__x), __k))
+    0.00 :   32dc9:  cmovae %r11,%r10
+    0.00 :   32dcd:  mov    0x10(%r11,%rbx,8),%r11
+         : 139   while (__x != 0)
+    0.00 :   32dd2:  test   %r11,%r11
+    0.00 :   32dd5:  jne    32dc0 <itch::book::v3::OrderBook<itch::book::v3::Intrusive>::detach(itch::book::v3::OrderBook<itch::book::v3::Intrusive>::Node*, itch::book::v3::OrderBook<itch::book::v3::Intrusive>::PriceLevel*)+0xb0>
+         : 142   { return __x._M_node == __y._M_node; }
+    0.00 :   32dd7:  cmp    %r9,%r10
+         : 144   _Rb_tree<_Key, _Val, _KeyOfValue, _Compare, _Alloc>::
+         : 145   find(const _Key& __k)
+         : 146   {
+         : 147   iterator __j = _M_lower_bound(_M_begin(), _M_end(), __k);
+         : 148   return (__j == end()
+         : 149   || _M_impl._M_key_compare(__k,
+    0.00 :   32dda:  je     32de4 <itch::book::v3::OrderBook<itch::book::v3::Intrusive>::detach(itch::book::v3::OrderBook<itch::book::v3::Intrusive>::Node*, itch::book::v3::OrderBook<itch::book::v3::Intrusive>::PriceLevel*)+0xd4>
+    0.00 :   32ddc:  cmp    0x20(%r10),%ecx
+         : 152   return (__j == end()
+    0.00 :   32de0:  cmovae %r10,%r9
+         : 154   return overflow_.find(p)->second;
+    0.00 :   32de4:  add    $0x28,%r9
+         : 156   const auto [prev, next] = n->hook;
+    0.00 :   32de8:  mov    0x20(%rsi),%r10
+    0.00 :   32dec:  mov    0x28(%rsi),%r11
+         : 159   if (prev) prev->hook.next = next; else head = next;
+    0.00 :   32df0:  test   %r10,%r10
+    0.00 :   32df3:  je     32d9f <itch::book::v3::OrderBook<itch::book::v3::Intrusive>::detach(itch::book::v3::OrderBook<itch::book::v3::Intrusive>::Node*, itch::book::v3::OrderBook<itch::book::v3::Intrusive>::PriceLevel*)+0x8f>
+    0.00 :   32df5:  mov    %r11,0x28(%r10)
+         : 163   if (next) next->hook.prev = prev; else tail = prev;
+    2.89 :   32df9:  test   %r11,%r11
+    0.00 :   32dfc:  je     32da8 <itch::book::v3::OrderBook<itch::book::v3::Intrusive>::detach(itch::book::v3::OrderBook<itch::book::v3::Intrusive>::Node*, itch::book::v3::OrderBook<itch::book::v3::Intrusive>::PriceLevel*)+0x98>
+    0.00 :   32dfe:  mov    %r10,0x20(%r11)
+         : 167   l->fifo.unlink(n, links_);
+         : 168   l->shares -= n->order.shares;
+    0.99 :   32e02:  mov    0x10(%rsi),%esi
+    0.00 :   32e05:  sub    %rsi,(%r9)
+         : 171   if (!l->shares && l != keep) prices.release(n->order.price);
+   24.20 :   32e08:  setne  %sil
+    0.08 :   32e0c:  cmp    %rdx,%r9
+    0.08 :   32e0f:  sete   %dl
+    0.00 :   32e12:  or     %sil,%dl
+    0.08 :   32e15:  jne    32e7e <itch::book::v3::OrderBook<itch::book::v3::Intrusive>::detach(itch::book::v3::OrderBook<itch::book::v3::Intrusive>::Node*, itch::book::v3::OrderBook<itch::book::v3::Intrusive>::PriceLevel*)+0x16e>
+    0.30 :   32e17:  mov    %ecx,-0xc(%rbp)
+    0.15 :   32e1a:  cmp    %r8,%rax
+         : 179   return !slots_.empty() && on_grid(p) && tick(p) - base_ < width_;
+    0.00 :   32e1d:  je     32e85 <itch::book::v3::OrderBook<itch::book::v3::Intrusive>::detach(itch::book::v3::OrderBook<itch::book::v3::Intrusive>::Node*, itch::book::v3::OrderBook<itch::book::v3::Intrusive>::PriceLevel*)+0x175>
+         : 181   static bool on_grid(Price p) { return p < 10000 || p % 100 == 0; }
+    0.00 :   32e1f:  cmp    $0x2710,%ecx
+    0.00 :   32e25:  jae    32e31 <itch::book::v3::OrderBook<itch::book::v3::Intrusive>::detach(itch::book::v3::OrderBook<itch::book::v3::Intrusive>::Node*, itch::book::v3::OrderBook<itch::book::v3::Intrusive>::PriceLevel*)+0x121>
+         : 184   return !slots_.empty() && on_grid(p) && tick(p) - base_ < width_;
+    0.00 :   32e27:  sub    0x8(%rdi),%ecx
+    0.00 :   32e2a:  cmp    0x4(%rdi),%ecx
+         : 187   return slots_[i];
+         : 188   }
+         : 189   return overflow_.try_emplace(p, resource_).first->second;
+         : 190   }
+         : 191   void release(Price p) {
+         : 192   if (inside(p)) {
+    0.00 :   32e2d:  jb     32e60 <itch::book::v3::OrderBook<itch::book::v3::Intrusive>::detach(itch::book::v3::OrderBook<itch::book::v3::Intrusive>::Node*, itch::book::v3::OrderBook<itch::book::v3::Intrusive>::PriceLevel*)+0x150>
+    0.00 :   32e2f:  jmp    32e85 <itch::book::v3::OrderBook<itch::book::v3::Intrusive>::detach(itch::book::v3::OrderBook<itch::book::v3::Intrusive>::Node*, itch::book::v3::OrderBook<itch::book::v3::Intrusive>::PriceLevel*)+0x175>
+         : 195   static bool on_grid(Price p) { return p < 10000 || p % 100 == 0; }
+    0.00 :   32e31:  imul   $0xc28f5c29,%ecx,%eax
+    0.00 :   32e37:  ror    $0x2,%eax
+    0.00 :   32e3a:  cmp    $0x28f5c29,%eax
+         : 199   return !slots_.empty() && on_grid(p) && tick(p) - base_ < width_;
+    0.00 :   32e3f:  jae    32e85 <itch::book::v3::OrderBook<itch::book::v3::Intrusive>::detach(itch::book::v3::OrderBook<itch::book::v3::Intrusive>::Node*, itch::book::v3::OrderBook<itch::book::v3::Intrusive>::PriceLevel*)+0x175>
+         : 201   static Index tick(Price p) { return p < 10000 ? p : 10000 + (p - 10000) / 100; }
+    0.00 :   32e41:  add    $0xffffd8f0,%ecx
+    0.00 :   32e47:  imul   $0x51eb851f,%rcx,%rcx
+    0.00 :   32e4e:  shr    $0x25,%rcx
+         : 205   return !slots_.empty() && on_grid(p) && tick(p) - base_ < width_;
+    0.00 :   32e52:  sub    0x8(%rdi),%ecx
+    0.00 :   32e55:  add    $0x2710,%ecx
+    0.08 :   32e5b:  cmp    0x4(%rdi),%ecx
+         : 209   if (inside(p)) {
+    0.00 :   32e5e:  jae    32e85 <itch::book::v3::OrderBook<itch::book::v3::Intrusive>::detach(itch::book::v3::OrderBook<itch::book::v3::Intrusive>::Node*, itch::book::v3::OrderBook<itch::book::v3::Intrusive>::PriceLevel*)+0x175>
+    0.00 :   32e60:  mov    $0xfffffffffffffffe,%rax
+         : 212   const auto i = tick(p) - base_;
+         : 213   words_[i / 64] &= ~(UINT64_C(1) << (i % 64));
+    0.00 :   32e67:  mov    $0xfffffffffffffffe,%rdx
+    0.08 :   32e6e:  rol    %cl,%rdx
+    0.08 :   32e71:  shr    $0x6,%ecx
+    0.00 :   32e74:  mov    0x30(%rdi),%rsi
+    0.38 :   32e78:  and    %rdx,(%rsi,%rcx,8)
+         : 219   if (!words_[i / 64]) groups_ &= ~(UINT64_C(1) << (i / 64));
+    7.38 :   32e7c:  je     32e99 <itch::book::v3::OrderBook<itch::book::v3::Intrusive>::detach(itch::book::v3::OrderBook<itch::book::v3::Intrusive>::Node*, itch::book::v3::OrderBook<itch::book::v3::Intrusive>::PriceLevel*)+0x189>
+         : 221   }
+    0.23 :   32e7e:  add    $0x8,%rsp
+    0.08 :   32e82:  pop    %rbx
+    0.00 :   32e83:  pop    %rbp
+    0.00 :   32e84:  ret
+         : 226   } else overflow_.erase(p);
+    0.00 :   32e85:  add    $0x48,%rdi
+    0.00 :   32e89:  lea    -0xc(%rbp),%rsi
+         : 229   *  the element is itself a pointer, the pointed-to memory is not touched
+         : 230   *  in any way.  Managing the pointer is the user's responsibility.
+         : 231   */
+         : 232   size_type
+         : 233   erase(const key_type& __x)
+         : 234   { return _M_t.erase(__x); }
+    0.00 :   32e8d:  call   32a70 <std::_Rb_tree<unsigned int, std::pair<unsigned int const, itch::book::v3::OrderBook<itch::book::v3::Intrusive>::PriceLevel>, std::_Select1st<std::pair<unsigned int const, itch::book::v3::OrderBook<itch::book::v3::Intrusive>::PriceLevel> >, std::less<unsigned int>, std::allocator<std::pair<unsigned int const, itch::book::v3::OrderBook<itch::book::v3::Intrusive>::PriceLevel> > >::erase(unsigned int const&)>
+    0.00 :   32e92:  add    $0x8,%rsp
+    0.00 :   32e96:  pop    %rbx
+    0.00 :   32e97:  pop    %rbp
+    0.00 :   32e98:  ret
+         : 240   if (!words_[i / 64]) groups_ &= ~(UINT64_C(1) << (i / 64));
+    0.00 :   32e99:  rol    %cl,%rax
+    0.38 :   32e9c:  and    %rax,0x28(%rdi)
+    0.08 :   32ea0:  add    $0x8,%rsp
+    0.00 :   32ea4:  pop    %rbx
+    0.00 :   32ea5:  pop    %rbp
+    0.00 :   32ea6:  ret

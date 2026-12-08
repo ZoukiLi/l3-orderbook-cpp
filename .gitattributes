@@ -1,0 +1,4 @@
+/experiments/preview/*.sh text eol=lf
+/order_book/sharded_replay/*.sh text eol=lf
+/experiments/itch/*.sh text eol=lf
+/order_book/benchmarks/scripts/*.sh text eol=lf

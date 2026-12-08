@@ -1,0 +1,44 @@
+--- a/src/order_book.cpp
++++ b/src/order_book.cpp
+@@ -1,10 +1,15 @@
+ #include "itch/order_book.hpp"
+ 
+ #include <algorithm>
++#include <memory_resource>
+ #include <bit>
+ #include <stdexcept>
+ 
+ namespace itch {
++namespace {
++// Shared by the books on this single replay thread.
++std::pmr::unsynchronized_pool_resource probe_pool;
++}
+ namespace detail {
+ namespace {
+ constexpr std::uint32_t kDollar = 10'000;
+@@ -247,14 +252,14 @@
+     : pool_(pool), bids_(Side::bid, window_levels), asks_(Side::ask, window_levels) {}
+ 
+ OrderBook::~OrderBook() {
+-  references_.for_each([this](Order* order) { pool_.release(order); });
++  references_.for_each([this](Order* order) { std::pmr::polymorphic_allocator<Order>(&probe_pool).delete_object(order); });
+ }
+ 
+ Status OrderBook::add(std::uint64_t reference, Side side, std::uint32_t shares,
+                       std::uint32_t price) {
+   if (shares == 0 || (side != Side::bid && side != Side::ask)) return Status::invalid;
+   if (references_.find(reference) != nullptr) return Status::duplicate_reference;
+-  Order* order = ::new (pool_.allocate()) Order{reference, shares, price, nullptr, nullptr, side};
++  Order* order = ::new (std::pmr::polymorphic_allocator<Order>(&probe_pool).allocate(1)) Order{reference, shares, price, nullptr, nullptr, side};
+   side_for(side).append(*order);
+   references_.insert(reference, order);
+   return Status::ok;
+@@ -306,7 +311,7 @@
+ void OrderBook::erase(Order& order) noexcept {
+   side_for(order.side).unlink(order);
+   references_.erase(order.reference);
+-  pool_.release(&order);
++  std::pmr::polymorphic_allocator<Order>(&probe_pool).delete_object(&order);
+ }
+ 
+ }  // namespace itch

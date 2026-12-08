@@ -1,0 +1,36 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "order-book",
+      "displayName": "ITCH 订单簿（Linux / WSL）",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/ob-common",
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": "clang++-20",
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "-O3 -g -DNDEBUG -fno-omit-frame-pointer",
+        "ITCH5_SOURCE_DIR": "${sourceDir}/third_party/itch5-orderbook",
+        "LLCPP_BUILD_BOOK_PREVIEW": "OFF"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "order-book",
+      "configurePreset": "order-book",
+      "targets": [
+        "common_replay", "upstream_replay", "book_pool_replay", "order_book_replay",
+        "historical_correctness", "v3_fifo_test", "matcher_lifecycle", "matcher_differential"
+      ]
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "order-book",
+      "configurePreset": "order-book",
+      "filter": { "include": { "name": "^(order_book_.*|matcher_lifecycle|matcher_pool_and_random)$" } },
+      "output": { "outputOnFailure": true }
+    }
+  ]
+}

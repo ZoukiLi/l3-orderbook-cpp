@@ -1,0 +1,29 @@
+==25207== Cachegrind, a high-precision tracing profiler
+==25207== Copyright (C) 2002-2017, and GNU GPL'd, by Nicholas Nethercote et al.
+==25207== Using Valgrind-3.22.0 and LibVEX; rerun with -h for copyright info
+==25207== Command: /tmp/itch-tuning/profile-replay /tmp/itch-tuning/profile-input.itch AAPL --writer 10 --inline --sample 0 --warmup 0 --passes 1 --reference
+==25207== 
+--25207-- warning: L3 cache found, using its data for the LL simulation.
+--25207-- warning: specified LL cache: line_size 64  assoc 12  total_size 18,874,368
+--25207-- warning: simulated LL cache: line_size 64  assoc 18  total_size 18,874,368
+{"mmap_ns":711753,"inspect_ns":14612454,"frames":28002,"updates":20000,"passes":1,"capacity":256,"min_price":1594700,"max_price":1645100,"tick":100,"samples":0,"clock_pair_ns":218,"writer_ns":1384766397,"drained_ns":1384766397,"full_retries":0,"writer_faults":121,"writer_switches":2,"digest":9075883811098915035,"bid":[1619900,500],"ask":[1620300,139],"publish_ns":null,"observe_ns":null}
+==25207== 
+==25207== I refs:        314,133,591
+==25207== I1  misses:            174
+==25207== LLi misses:            174
+==25207== I1  miss rate:        0.00%
+==25207== LLi miss rate:        0.00%
+==25207== 
+==25207== D refs:        115,599,545  (101,800,908 rd   + 13,798,637 wr)
+==25207== D1  misses:         49,298  (     13,891 rd   +     35,407 wr)
+==25207== LLd misses:         15,889  (     13,761 rd   +      2,128 wr)
+==25207== D1  miss rate:         0.0% (        0.0%     +        0.3%  )
+==25207== LLd miss rate:         0.0% (        0.0%     +        0.0%  )
+==25207== 
+==25207== LL refs:            49,472  (     14,065 rd   +     35,407 wr)
+==25207== LL misses:          16,063  (     13,935 rd   +      2,128 wr)
+==25207== LL miss rate:          0.0% (        0.0%     +        0.0%  )
+==25207== 
+==25207== Branches:       83,169,370  ( 72,492,112 cond + 10,677,258 ind)
+==25207== Mispredicts:    17,881,290  ( 17,833,498 cond +     47,792 ind)
+==25207== Mispred rate:         21.5% (       24.6%     +        0.4%   )
